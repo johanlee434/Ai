@@ -1,9 +1,12 @@
 (() => {
+  const BACKEND_URL = 'https://dark-ai-backend-xhy5.onrender.com';
+
   const input = document.getElementById('promptInput');
   const form = document.getElementById('chatForm');
   const messages = document.getElementById('messages');
   const welcome = document.getElementById('welcome');
   const sendBtn = form.querySelector('.send-btn');
+  const history = [];
 
   const examples = [
     { match: ['javascript', 'js'], reply: 'JavaScript is a programming language that makes websites interactive. HTML builds the structure, CSS styles it, and JavaScript adds behavior — like buttons, menus, and chat features.\n\nTry this first: console.log("Hello, world!");' },
@@ -29,7 +32,7 @@
     body.append(name, content);
     item.append(avatar, body);
     messages.append(item);
-    item.scrollIntoView({behavior:'smooth', block:'end'});
+    item.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }
 
   function getReply(prompt) {
@@ -38,7 +41,20 @@
     return found ? found.reply : 'Thanks for your message. This demo currently uses preset replies, so it cannot understand every question. You can customize the examples in script.js or connect a real AI service through a secure backend later.';
   }
 
-  function send(prompt) {
+  async function askBackend(prompt) {
+    const response = await fetch(`${BACKEND_URL.replace(/\/$/, '')}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: prompt, history: history.slice(-10) })
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data || !data.reply) {
+      throw new Error(data && data.error ? data.error : 'Backend error');
+    }
+    return data.reply;
+  }
+
+  async function send(prompt) {
     const clean = prompt.trim();
     if (!clean) return;
     welcome.hidden = true;
@@ -46,40 +62,56 @@
     input.value = '';
     input.style.height = 'auto';
     sendBtn.disabled = true;
+
     const typing = document.createElement('div');
     typing.className = 'typing';
     typing.textContent = 'DARK AI is thinking...';
     messages.append(typing);
-    window.setTimeout(() => {
-      typing.remove();
-      addMessage('assistant', getReply(clean));
-      sendBtn.disabled = false;
-      input.focus();
-    }, 450);
+    typing.scrollIntoView({ behavior: 'smooth', block: 'end' });
+
+    let reply;
+    try {
+      reply = await askBackend(clean);
+    } catch {
+      reply = getReply(clean);
+    }
+
+    typing.remove();
+    addMessage('assistant', reply);
+    history.push({ role: 'user', text: clean }, { role: 'assistant', text: reply });
+    sendBtn.disabled = false;
+    input.focus();
   }
 
   form.addEventListener('submit', event => {
     event.preventDefault();
     send(input.value);
   });
+
   input.addEventListener('input', () => {
     input.style.height = 'auto';
     input.style.height = `${Math.min(input.scrollHeight, 140)}px`;
   });
+
   document.querySelectorAll('.suggestion').forEach(button => {
     button.addEventListener('click', () => send(button.dataset.prompt || ''));
   });
+
   function clearChat() {
     messages.replaceChildren();
     welcome.hidden = false;
     input.value = '';
+    history.length = 0;
     input.focus();
   }
+
   document.getElementById('newChatBtn').addEventListener('click', clearChat);
   document.getElementById('clearBtn').addEventListener('click', clearChat);
+
   document.getElementById('menuBtn').addEventListener('click', () => {
     document.getElementById('sidebar').classList.toggle('open');
   });
+
   document.addEventListener('click', event => {
     const sidebar = document.getElementById('sidebar');
     if (window.innerWidth <= 700 && sidebar.classList.contains('open') &&
