@@ -1,0 +1,9 @@
+{
+  "name": "DARK AI Chat Interface",
+  "short_name": "DARK AI",
+  "description": "A minimal dark-themed chatbot interface demo.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090b12",
+  "theme_color": "#090b12"
+}
