@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <meta name="description" content="DARK AI — a minimal dark-themed AI chat interface demo.">
+  <title>DARK AI — Chat Interface</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><span class="brand-mark">◈</span><span>DARK<span class="accent"> AI</span></span></div>
+      <button class="new-chat" id="newChatBtn">＋ New chat</button>
+      <div class="side-label">WORKSPACE</div>
+      <button class="side-link active">◫ <span>Chat</span></button>
+      <div class="side-bottom">
+        <div class="status"><span class="status-dot"></span> Demo mode active</div>
+        <p>Private by design.<br>Messages stay in this browser.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuBtn" aria-label="Toggle menu">☰</button>
+        <div class="model-pill"><span class="status-dot"></span> DARK AI <span class="muted">/ DEMO</span></div>
+        <button class="clear-btn" id="clearBtn" title="Clear conversation">Clear</button>
+      </header>
+
+      <section class="chat-area" id="chatArea" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <div class="orb">◈</div>
+          <p class="eyebrow">YOUR DIGITAL WORKSPACE</p>
+          <h1>Think beyond<br><span class="gradient">the ordinary.</span></h1>
+          <p class="welcome-copy">A clean space to ask questions, explore ideas, and build something new.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Give me a creative website idea">✦ <span>Creative website ideas</span></button>
+            <button class="suggestion" data-prompt="Explain JavaScript in simple words">⌘ <span>Learn JavaScript</span></button>
+            <button class="suggestion" data-prompt="Help me plan a small project">↗ <span>Plan a project</span></button>
+          </div>
+        </div>
+        <div class="messages" id="messages"></div>
+      </section>
+
+      <footer class="composer-wrap">
+        <form class="composer" id="chatForm">
+          <textarea id="promptInput" rows="1" maxlength="2000" placeholder="Message DARK AI..." aria-label="Message DARK AI"></textarea>
+          <button class="send-btn" type="submit" aria-label="Send message">➤</button>
+        </form>
+        <p class="disclaimer">Demo interface · Replies are preset examples, not a live AI model.</p>
+      </footer>
+    </main>
+  </div>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
