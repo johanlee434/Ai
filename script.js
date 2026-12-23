@@ -135,16 +135,21 @@
   }
 
   async function askImageBackend(prompt) {
-    const response = await fetch(`${BACKEND_URL.replace(/\/$/, '')}/api/image`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt })
-    });
-    const data = await response.json().catch(() => null);
-    if (!response.ok || !data || !data.image) {
-      throw new Error(data && data.error ? data.error : 'Image backend error');
+    try {
+      const response = await fetch(`${BACKEND_URL.replace(/\/$/, '')}/api/image`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt })
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data || !data.image) {
+        throw new Error(data && data.error ? data.error : 'Image backend error');
+      }
+      return data.image;
+    } catch {
+      // Free fallback loaded directly by the visitor's browser.
+      return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&seed=${Date.now() % 100000}`;
     }
-    return data.image;
   }
 
   function videoIdeaFrom(text) {
